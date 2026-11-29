@@ -1,4 +1,4 @@
-name: XRS 0.4.89 isolated publication acceptance
+name: XRS 0.4.91 isolated publication acceptance
 on:
   push:
     branches: [codex/xrs-089-isolated-validation]
@@ -29,7 +29,7 @@ jobs:
         env:
           CANDIDATE_SHA: ${{ inputs.candidate_sha }}
         run: |
-          node -e "(async()=>{const sha=process.env.CANDIDATE_SHA;if(!/^[a-f0-9]{40}$/.test(sha))throw Error('CANDIDATE_SHA');const r=await fetch('https://api.github.com/repos/002-421/-main/actions/workflows/xrs-089-validation.yml/runs?per_page=100');if(!r.ok)throw Error('VALIDATION_LOOKUP');const data=await r.json();if(!data.workflow_runs.some(x=>x.head_sha===sha&&x.conclusion==='success'))throw Error('WINDOWS_VALIDATION_REQUIRED');})().catch(e=>{console.error(e.message);process.exitCode=1;})"
+          node -e "(async()=>{const sha=process.env.CANDIDATE_SHA;if(!/^[a-f0-9]{40}$/.test(sha))throw Error('CANDIDATE_SHA');const r=await fetch('https://api.github.com/repos/002-421/-main/actions/workflows/xrs-091-validation.yml/runs?per_page=100');if(!r.ok)throw Error('VALIDATION_LOOKUP');const data=await r.json();if(!data.workflow_runs.some(x=>x.head_sha===sha&&x.conclusion==='success'))throw Error('WINDOWS_VALIDATION_REQUIRED');})().catch(e=>{console.error(e.message);process.exitCode=1;})"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: 002-421/-main
