@@ -13,7 +13,7 @@ async function main(){const meta=p.parse(await fs.readFile('out/publication.json
  const release=JSON.parse(gh(['api',`repos/${REPO}/releases/tags/${meta.tag}`]));p.check(release.draft&&release.assets.length===files.length,'RELEASE_ASSETS');
  // GitHub-provided digest is checked before making the draft public.
  for(const file of files){const expected='sha256:'+p.sha256(await fs.readFile(path.join('out',file)));const asset=release.assets.find(a=>a.name===file);p.check(asset&&asset.digest===expected,'UPLOADED_ASSET_HASH');}
- gh(['release','edit',meta.tag,'--repo',REPO,'--draft=false',meta.channel==='stable'?'--latest=true':'--latest=false']);
+ gh(['release','edit',meta.tag,'--repo',REPO,'--draft=false','--latest=false']);
  for(const file of files){const expected=await fs.readFile(path.join('out',file));const downloaded=await fetchBytes(PREFIX+meta.tag+'/'+file,Math.max(expected.length,1),{allowedPrefixes:[PREFIX]});p.check(p.sha256(downloaded)===p.sha256(expected),'PUBLIC_HASH');}
  const verified=JSON.parse(gh(['api',`repos/${REPO}/releases/tags/${meta.tag}`]));p.check(!verified.draft&&verified.prerelease===(meta.channel==='test'),'RELEASE_STATUS');console.log(`PUBLISHED ${meta.channel} ${meta.catalogVersion}: verified public hashes.`);
 }
