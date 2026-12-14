@@ -1,0 +1,33 @@
+name: XRS 0.5.5 isolated GitHub catalog acceptance
+on:
+  push:
+    branches: [feat/unified-core-031]
+    paths: ['.github/workflows/catalog-089-acceptance.yml', 'tests/catalog-055-acceptance.cjs']
+permissions:
+  contents: read
+concurrency: xrs-catalog-089-isolated
+jobs:
+  real-catalog:
+    if: github.repository == '002-421/XRS-Templates' && github.actor == '002-421'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Load the existing isolated prerelease helper at the reviewed revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 137d9cd63bdfecb1a1bcce860b1d59d4bb0fdc4c
+          path: reviewed
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Publish only the hash-pinned prerelease and verify anonymous downloads and Stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          XRS_ACCEPTANCE_PRIVATE: ${{ github.workspace }}
+        run: node tests/catalog-055-acceptance.cjs
