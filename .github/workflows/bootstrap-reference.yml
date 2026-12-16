@@ -1,0 +1,29 @@
+name: Stage reviewed Medical Reference 0.0.1
+on:
+  push:
+    branches: [delivery/reference-001]
+permissions:
+  contents: write
+jobs:
+  stage:
+    if: github.repository == '002-421/XRS-Templates' && github.actor == '002-421'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the two pinned assets and stage only the owner's empty draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: reference
+        run: |
+          set -euo pipefail
+          zip=304514416ac23c22b82752883508726210b66a1d4e5bfd2d2930f6a579df2fb1
+          meta=91091fe98149f5693ec62bb55d36bef7b1a6512449f77c34baf95a9c87d82251
+          echo "$zip  medical-reference.zip" | sha256sum --check
+          echo "$meta  reference.json" | sha256sum --check
+          unzip -p medical-reference.zip catalog.json | sha256sum | grep -q '^2a6a5dc6056b7410829ebf933c0e2571e8371206535f9d13548e3d3c9a02fac7 '
+          endpoint=repos/002-421/XRS-Templates/releases/484156914
+          gh api "$endpoint" | jq -e '.draft and .author.id==210672295 and .tag_name=="xrs-reference-r1" and (.assets|length)==0'
+          gh release upload xrs-reference-r1 medical-reference.zip reference.json --repo 002-421/XRS-Templates
+          gh api "$endpoint" | jq -e --arg zip "sha256:$zip" --arg meta "sha256:$meta" '.draft and (.assets|length)==2 and any(.assets[]; .name=="medical-reference.zip" and .digest==$zip) and any(.assets[]; .name=="reference.json" and .digest==$meta)'
